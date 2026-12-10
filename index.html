@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>給你生日禮物</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 思源黑體、思源宋體、手寫體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-grad-1: #dbeafe;
+      --bg-grad-2: #bae6fd;
+      --bg-grad-3: #e0e7ff;
+      --accent-color: #2563eb;
+      --accent-soft: #eff6ff;
+      --text-main: #1e3a5f;
+      --card-glass: rgba(239, 246, 255, 0.84);
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      color: var(--text-main);
+      background:
+        linear-gradient(135deg, rgba(219, 234, 254, 0.76) 0%, rgba(186, 230, 253, 0.72) 48%, rgba(224, 231, 255, 0.78) 100%),
+        url('./子子.jpg') center top / cover fixed no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Caveat', 'Noto Sans TC', cursive;
+    }
+
+    /* 毛玻璃擬態 */
+    .glass-panel {
+      background: var(--card-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+
+    /* 飄浮星塵與可愛小圖示動畫 */
+    @keyframes floatDrift {
+      0% {
+        transform: translateY(105vh) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-12vh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .floating-charm {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatDrift linear infinite;
+      filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.8));
+    }
+
+    /* 信封卡片懸浮微動畫 */
+    @keyframes cardHoverFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .envelope-card-float-1 { animation: cardHoverFloat 4.2s ease-in-out infinite; }
+    .envelope-card-float-2 { animation: cardHoverFloat 4.8s ease-in-out 0.6s infinite; }
+    .envelope-card-float-3 { animation: cardHoverFloat 4.5s ease-in-out 1.2s infinite; }
+
+    /* 信封三角折蓋翻開動畫 */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-card:hover .envelope-flap,
+    .envelope-card.opening .envelope-flap {
+      transform: rotateX(165deg);
+    }
+
+    /* 信紙彈窗進場動畫 */
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-modal-in {
+      animation: modalPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 小精靈跳動動畫 */
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-10px) scale(1.06); }
+      60% { transform: translateY(-4px) scale(0.98); }
+    }
+
+    .animate-mascot {
+      animation: mascotBounce 2.2s ease-in-out infinite;
+    }
+
+    /* 愛心雨噴發粒子 */
+    @keyframes showerRise {
+      0% {
+        transform: translateY(0) scale(0.5) rotate(0deg);
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-85vh) scale(1.35) rotate(320deg);
+        opacity: 0;
+      }
+    }
+
+    .shower-particle {
+      position: fixed;
+      bottom: -20px;
+      pointer-events: none;
+      z-index: 90;
+      animation: showerRise cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 拍立得相框質感 */
+    .polaroid-frame {
+      background: #ffffff;
+      padding: 12px 12px 36px 12px;
+      box-shadow: 0 12px 28px -6px rgba(51, 65, 85, 0.16), 0 4px 10px -2px rgba(51, 65, 85, 0.08);
+      border: 1px solid #f1f5f9;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .polaroid-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
+    @media (max-width: 640px) {
+      /* 手機版排版調整 */
+      :root {
+        --bg-grad-1: #dbeafe;
+        --bg-grad-2: #bae6fd;
+        --bg-grad-3: #e0e7ff;
+        --accent-color: #2563eb;
+        --accent-soft: #eff6ff;
+        --text-main: #1e3a5f;
+        --card-glass: rgba(239, 246, 255, 0.84);
+      }
+
+      body {
+        background:
+          linear-gradient(180deg, rgba(219, 234, 254, 0.72) 0%, rgba(186, 230, 253, 0.66) 48%, rgba(224, 231, 255, 0.78) 100%),
+          url('./子子.jpg') center top / cover fixed no-repeat;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        padding: 8px 10px 0;
+      }
+
+      header > div {
+        border-radius: 18px;
+        padding: 8px 10px;
+      }
+
+      #nav-gift-title {
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      #btn-music-toggle,
+      #btn-open-editor {
+        min-height: 34px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      #btn-music-toggle span:last-child {
+        display: none;
+      }
+
+      main {
+        width: 100%;
+        padding: 26px 12px 36px;
+      }
+
+      main > div:first-child {
+        margin-bottom: 24px;
+      }
+
+      #hero-main-title {
+        font-size: 24px;
+        line-height: 1.35;
+      }
+
+      #envelopes-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        max-width: 390px;
+      }
+
+      .envelope-card {
+        border-radius: 24px;
+        padding: 16px;
+      }
+
+      #letter-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      #letter-modal > div {
+        max-height: 92vh;
+        border-radius: 24px 24px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+      }
+
+      #letter-scroll-area {
+        max-height: 82vh;
+        padding: 20px 16px 28px;
+      }
+
+      .polaroid-frame {
+        max-width: 240px;
+        padding: 9px 9px 28px 9px;
+      }
+
+      #editor-drawer {
+        max-width: 100%;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- 背景飄浮星塵與可愛小圖示容器 -->
+  <div id="floating-bg-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- ==================== 1. 頂部懸浮膠囊狀態列 ==================== -->
+  <header class="sticky top-4 z-30 px-4 sm:px-6 pt-2">
+    <div class="max-w-5xl mx-auto glass-panel rounded-full px-4 sm:px-6 py-2.5 shadow-lg shadow-pink-500/5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側：壽星專屬標題 -->
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
+        <span id="nav-gift-title" class="text-xs sm:text-sm font-bold text-slate-700 tracking-wide">
+          給 小美 的生日禮物 💌
+        </span>
+      </div>
+
+      <!-- 右側：音樂開關 + 編輯器按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="btn-music-toggle" onclick="toggleMusic()" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-slate-700 text-xs font-semibold shadow-xs border border-pink-100 transition flex items-center gap-1.5 cursor-pointer">
+          <span id="music-status-icon">🎵</span>
+          <span id="music-status-text">背景音樂: OFF</span>
+        </button>
+
+        
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 2. 主舞台：三封章節信封卡片 ==================== -->
+  <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col items-center justify-center">
+    
+    <!-- 中央大標題區 -->
+    <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14 space-y-3">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/75 border border-white text-xs font-semibold text-pink-600 shadow-xs mb-1">
+        <span>✨</span>
+        <span>SPECIAL BIRTHDAY STORYBOOK</span>
+        <span>✨</span>
+      </div>
+      <h1 id="hero-main-title" class="text-2xl sm:text-4xl md:text-[42px] font-serif-tc font-bold text-slate-800 tracking-tight leading-snug drop-shadow-xs">
+        給 小美 的三封特別信件 💌
+      </h1>
+      <p id="hero-sub-title" class="text-sm sm:text-base text-slate-600 font-medium">
+        點擊信封解鎖每一章節的故事與專屬驚喜 ✨
+      </p>
+    </div>
+
+    <!-- 三張並排互動信封卡片 -->
+    <div id="envelopes-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+      <!-- 由 JavaScript 動態渲染三張精緻信封 -->
+    </div>
+
+    <!-- 底部音樂與貼心提示 -->
+    <div class="mt-12 text-center space-y-2">
+      <p class="inline-block px-4 py-2 rounded-full bg-white/60 backdrop-blur-xs text-xs text-slate-500 border border-white/80">
+        🎵 如果覺得音樂太吵或是太感人，可以在右上角關掉音樂喔 💖
+      </p>
+    </div>
+  </main>
+
+  <!-- ==================== 3. 信紙閱讀彈窗 (Letter Modal) ==================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/45 backdrop-blur-md overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-[#FFFDFB] rounded-3xl shadow-2xl border border-pink-100 overflow-hidden animate-modal-in my-auto">
+      
+      <!-- 彈窗頂部：章節 Tab 切換列 + 關閉按鈕 -->
+      <div class="bg-gradient-to-r from-sky-50/90 via-pink-50/90 to-purple-50/90 border-b border-pink-100/80 px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+        <div id="modal-tabs" class="flex items-center gap-1.5 overflow-x-auto py-0.5 no-scrollbar">
+          <!-- Tab 按鈕由 JS 動態生成 -->
+        </div>
+
+        <button onclick="closeLetterModal()" aria-label="關閉信件" class="w-8 h-8 rounded-full bg-white/90 hover:bg-pink-100 text-slate-500 hover:text-pink-600 flex items-center justify-center font-bold text-lg shadow-xs border border-slate-200/60 shrink-0 transition cursor-pointer">
+          ×
+        </button>
+      </div>
+
+      <!-- 信紙正文可捲動內容區 -->
+      <div id="letter-scroll-area" class="max-h-[78vh] overflow-y-auto p-6 sm:p-9 space-y-6 bg-[radial-gradient(#f472b614_1px,transparent_1px)] [background-size:18px_18px]">
+        
+        <!-- 信紙標頭：徽章 + To 壽星 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-4">
+          <div>
+            <span id="modal-badge" class="inline-block px-3 py-1 rounded-full bg-sky-100/80 text-sky-700 text-[11px] font-bold tracking-wider uppercase mb-1.5">
+              💙 CHAPTER 01・初遇
+            </span>
+            <h2 id="modal-to-line" class="text-xl sm:text-2xl font-serif-tc font-bold text-slate-800">
+              To: 親愛的小美
+            </h2>
+          </div>
+          <div id="modal-chapter-emoji" class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-2xl shadow-xs">
+            🌸
+          </div>
+        </div>
+
+        <!-- 拍立得回憶照片區 (若有設定照片則顯示) -->
+        <div id="modal-photo-wrapper" class="flex justify-center my-2">
+          <div onclick="openLightbox()" class="polaroid-frame rounded-xl max-w-[290px] sm:max-w-[330px] w-full -rotate-1 cursor-zoom-in relative group">
+            <div class="aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100 relative">
+              <img id="modal-photo-img" src="" alt="回憶照片" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 bg-white/90 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow transition">
+                  🔍 點擊放大照片
+                </span>
+              </div>
+            </div>
+            <p id="modal-photo-caption" class="mt-3 text-center text-sm text-slate-600 font-medium tracking-wide">
+              我們一起度過的美好瞬間 ✨
+            </p>
+          </div>
+        </div>
+
+        <!-- 信件內文段落 -->
+        <div class="bg-white/80 rounded-2xl p-5 sm:p-6 border border-pink-100/70 shadow-2xs">
+          <p id="modal-body-text" class="text-[15px] sm:text-base text-slate-700 leading-[1.95] whitespace-pre-line font-normal tracking-wide">
+            <!-- 信件內容 -->
+          </p>
+        </div>
+
+        <!-- 信件落款區 (右對齊) -->
+        <div class="text-right space-y-1 pt-2 pr-1">
+          <p id="modal-date-text" class="text-xs sm:text-sm text-slate-400 font-medium tracking-wider">2026.12.10</p>
+          <p id="modal-from-text" class="text-base sm:text-lg font-serif-tc font-bold text-slate-800">
+            Your friend, 永遠挺你的阿哲 💖
+          </p>
+        </div>
+
+        <!-- 裝飾分隔線 -->
+        <div class="flex items-center justify-center gap-3 text-pink-300 text-xs pt-2">
+          <span class="h-px w-16 bg-pink-200/70"></span>
+          <span>🌸 ✦ 💙 ✦ 🌸</span>
+          <span class="h-px w-16 bg-pink-200/70"></span>
+        </div>
+
+        <!-- 底部互動彩蛋：小精靈愛心雨觸發按鈕 -->
+        <div class="bg-gradient-to-b from-pink-50/70 to-purple-50/70 rounded-2xl p-5 text-center border border-pink-100/80 space-y-3 relative overflow-hidden">
+          <p class="text-xs sm:text-sm font-semibold text-pink-700">
+            點擊下方小精靈給你特別祝福與愛心雨 🌸
+          </p>
+
+          <!-- 隨機跳出的暖心小語氣泡 -->
+          <div id="mascot-speech-bubble" class="hidden max-w-xs mx-auto bg-white text-slate-700 text-xs sm:text-sm font-medium px-4 py-2 rounded-2xl shadow-sm border border-pink-200 animate-bounce">
+            願你每天都被溫柔與快樂包圍！✨
+          </div>
+
+          <button type="button" onclick="triggerLoveShower(event)" class="animate-mascot inline-flex flex-col items-center justify-center w-20 h-20 rounded-full bg-white shadow-md hover:shadow-lg border-2 border-pink-200 transition active:scale-90 cursor-pointer group">
+            <!-- 可愛星光小精靈 SVG -->
+            <svg viewBox="0 0 100 100" class="w-14 h-14">
+              <!-- 小翅膀 -->
+              <ellipse cx="24" cy="52" rx="14" ry="8" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2" transform="rotate(-25 24 52)"/>
+              <ellipse cx="76" cy="52" rx="14" ry="8" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2" transform="rotate(25 76 52)"/>
+              <!-- 身體 -->
+              <circle cx="50" cy="54" r="24" fill="#FFF1F2" stroke="#FBCFE8" stroke-width="2.5"/>
+              <!-- 頭頂星星天線 -->
+              <path d="M50 30 L50 18" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
+              <polygon points="50,10 53,16 59,17 54,21 55,27 50,24 45,27 46,21 41,17 47,16" fill="#FBBF24"/>
+              <!-- 眼睛與腮紅 -->
+              <circle cx="42" cy="52" r="3" fill="#334155"/>
+              <circle cx="58" cy="52" r="3" fill="#334155"/>
+              <ellipse cx="36" cy="58" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+              <ellipse cx="64" cy="58" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+              <!-- 微笑 -->
+              <path d="M45 59 Q50 64 55 59" stroke="#F43F5E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span class="block text-[11px] text-slate-400">點越多次，愛心雨越盛大喔！</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 照片放大燈箱 (Lightbox) ==================== -->
+  <div id="photo-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md cursor-zoom-out">
+    <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full bg-white p-3 sm:p-4 rounded-2xl shadow-2xl space-y-3 cursor-default">
+      <button onclick="closeLightbox()" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white text-slate-700 hover:text-pink-600 font-bold text-lg shadow-lg flex items-center justify-center cursor-pointer">
+        ×
+      </button>
+      <img id="lightbox-img" src="" alt="放大照片" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-100" />
+      <p id="lightbox-caption" class="text-center text-sm sm:text-base font-medium text-slate-700 pb-1"></p>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 側邊抽屜：卡片製作編輯器 ==================== -->
+  <div id="editor-drawer-backdrop" onclick="closeEditorDrawer()" class="fixed inset-0 z-[60] hidden bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
+  <aside id="editor-drawer" class="fixed top-0 right-0 bottom-0 z-[65] w-full max-w-lg bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    
+    <!-- 編輯器頂部標題列 -->
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-pink-50 to-purple-50">
+      <div>
+        <h2 class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-1.5">
+          <span>✏️</span>
+          <span>客製化三封生日信件</span>
+        </h2>
+        <p class="text-xs text-slate-500">修改後即時預覽，可複製連結或匯出獨立網頁檔</p>
+      </div>
+      <button onclick="closeEditorDrawer()" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 font-bold text-lg flex items-center justify-center shadow-2xs cursor-pointer">
+        ×
+      </button>
+    </div>
+
+    <!-- 編輯器表單捲動區 -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      
+      <!-- 區塊 1：基本資訊與夢幻色系 -->
+      <div class="space-y-4 bg-slate-50/80 p-4 rounded-2xl border border-slate-100">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-pink-600">1. 壽星資訊與夢幻背景主題</h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">壽星名字 (To)</label>
+            <input id="edit-recipient" type="text" maxlength="16" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">寄件人署名 (From)</label>
+            <input id="edit-sender" type="text" maxlength="16" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">信件日期</label>
+            <input id="edit-date" type="text" maxlength="16" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+        </div>
+
+        <!-- 夢幻配色主題選擇 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">選擇夢幻星光背景色系</label>
+          <div id="edit-theme-list" class="grid grid-cols-2 gap-2">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 區塊 2：編輯三封信件分頁 -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-pink-600">2. 編輯三封章節信件內容</h3>
+          <button type="button" onclick="resetToDefaultStory()" class="text-xs text-slate-400 hover:text-pink-600 underline cursor-pointer">恢復預設範例</button>
+        </div>
+
+        <!-- 選擇要編輯哪一封信 -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" onclick="switchEditorChapter(0)" id="ed-ch-tab-0" class="py-2 px-2 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-2xs transition cursor-pointer">
+            ① 第一封：初遇
+          </button>
+          <button type="button" onclick="switchEditorChapter(1)" id="ed-ch-tab-1" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition cursor-pointer">
+            ② 第二封：熟悉
+          </button>
+          <button type="button" onclick="switchEditorChapter(2)" id="ed-ch-tab-2" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition cursor-pointer">
+            ③ 第三封：生日卡
+          </button>
+        </div>
+
+        <!-- 當前章節編輯表單 -->
+        <div class="space-y-3.5 bg-white p-4 rounded-2xl border border-pink-100 shadow-2xs">
+          <div class="grid grid-cols-4 gap-2.5">
+            <div class="col-span-1">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">章節圖示</label>
+              <input id="edit-ch-emoji" type="text" maxlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-base focus:outline-none focus:border-pink-400" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">信封封面標題</label>
+              <input id="edit-ch-title" type="text" maxlength="24" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-pink-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">信封封面副標題</label>
+            <input id="edit-ch-subtitle" type="text" maxlength="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">信紙內文（支援換行分段）</label>
+            <textarea id="edit-ch-content" rows="5" maxlength="600" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:border-pink-400 resize-none"></textarea>
+          </div>
+
+          <!-- 拍立得回憶照片設定 -->
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-600">拍立得回憶照片（選填）</label>
+              <label class="px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-600 text-xs font-semibold cursor-pointer transition">
+                📷 上傳本地照片
+                <input id="edit-ch-file" type="file" accept="image/*" class="hidden" onchange="handleLocalPhotoUpload(event)" />
+              </label>
+            </div>
+            <input id="edit-ch-photo" type="text" placeholder="貼上圖片網址 https://... 或點擊上方按鈕上傳" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-pink-400" />
+            <input id="edit-ch-caption" type="text" maxlength="35" placeholder="拍立得照片下方手寫小字說明..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-pink-400" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 編輯器底部操作列：分享連結 + 匯出獨立 HTML -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-2.5">
+      <button type="button" onclick="copyShareUrl()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-bold text-sm shadow-md shadow-pink-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+        <span>🔗</span>
+        <span>複製專屬分享連結（傳給壽星）</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportStandaloneHTML()" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-slate-700 border border-slate-200 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>📥</span>
+          <span>下載獨立網頁 (.html)</span>
+        </button>
+        <button type="button" onclick="closeEditorDrawer(); openLetterModal(0);" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>👀</span>
+          <span>立即預覽拆信效果</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast 通知提示 -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-slate-800/95 text-white px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 預設資料載入錨點（供匯出獨立 HTML 時覆寫狀態使用） -->
+  <script id="embedded-story-data" type="application/json">null</script>
+
+  <script>
+    // ==================== 1. 主題配色與預設故事資料 ====================
+    const DREAM_THEMES = {
+      aurora: {
+        name: '湛藍星光晨曦',
+        swatch: 'linear-gradient(135deg, #dbeafe, #bae6fd, #c7d2fe)',
+        g1: '#dbeafe',
+        g2: '#bae6fd',
+        g3: '#c7d2fe',
+        accent: '#2563eb'
+      },
+      ocean: {
+        name: '深海藍調星光',
+        swatch: 'linear-gradient(135deg, #bfdbfe, #7dd3fc, #a5b4fc)',
+        g1: '#bfdbfe',
+        g2: '#7dd3fc',
+        g3: '#a5b4fc',
+        accent: '#1d4ed8'
+      },
+      sakura: {
+        name: '櫻花甜粉泡泡',
+        swatch: 'linear-gradient(135deg, #ffe4e6, #fbcfe8, #fef3c7)',
+        g1: '#ffe4e6',
+        g2: '#fbcfe8',
+        g3: '#fef3c7',
+        accent: '#f43f5e'
+      },
+      lavender: {
+        name: '薰衣草星光紫',
+        swatch: 'linear-gradient(135deg, #ede9fe, #fae8ff, #e0e7ff)',
+        g1: '#ede9fe',
+        g2: '#fae8ff',
+        g3: '#e0e7ff',
+        accent: '#8b5cf6'
+      },
+      peach: {
+        name: '奶油蜜桃暖陽',
+        swatch: 'linear-gradient(135deg, #fef3c7, #ffedd5, #fce7f3)',
+        g1: '#fef3c7',
+        g2: '#ffedd5',
+        g3: '#fce7f3',
+        accent: '#f59e0b'
+      }
+    };
+
+    // 內建精緻 SVG 插畫 Data URI，確保無外網圖片依賴也能呈現超美拍立得
+    function createCuteIllustrationSVG(type) {
+      const svgs = {
+        encounter: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#fce7f3"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg1)"/>
+          <circle cx="90" cy="70" r="35" fill="#fef08a" opacity="0.85"/>
+          <path d="M0 230 Q120 190 220 225 T400 210 L400 300 L0 300 Z" fill="#fbcfe8" opacity="0.6"/>
+          <path d="M0 250 Q150 220 280 250 T400 240 L400 300 L0 300 Z" fill="#f9a8d4" opacity="0.5"/>
+          <!-- 櫻花花瓣 -->
+          <circle cx="160" cy="110" r="8" fill="#f472b6" opacity="0.7"/>
+          <circle cx="250" cy="85" r="6" fill="#f472b6" opacity="0.6"/>
+          <circle cx="310" cy="140" r="9" fill="#fb7185" opacity="0.6"/>
+          <!-- 中央兩顆靠近的小星星 -->
+          <path d="M175 155 L182 172 L200 175 L186 187 L190 205 L175 195 L160 205 L164 187 L150 175 L168 172 Z" fill="#fbbf24"/>
+          <path d="M230 140 L236 154 L251 156 L239 166 L243 181 L230 173 L217 181 L221 166 L209 156 L224 154 Z" fill="#60a5fa"/>
+          <text x="200" y="268" font-family="sans-serif" font-size="16" font-weight="bold" fill="#831843" text-anchor="middle">🌸 The Day We Met ✨</text>
+        </svg>`,
+        memories: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ede9fe"/>
+              <stop offset="100%" stop-color="#e0f2fe"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg2)"/>
+          <!-- 彩虹弧線 -->
+          <path d="M60 230 A140 140 0 0 1 340 230" fill="none" stroke="#f472b6" stroke-width="12" stroke-linecap="round" opacity="0.65"/>
+          <path d="M78 230 A122 122 0 0 1 322 230" fill="none" stroke="#fbbf24" stroke-width="12" stroke-linecap="round" opacity="0.65"/>
+          <path d="M96 230 A104 104 0 0 1 304 230" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" opacity="0.65"/>
+          <!-- 雲朵 -->
+          <circle cx="95" cy="230" r="26" fill="#ffffff"/>
+          <circle cx="122" cy="225" r="22" fill="#ffffff"/>
+          <circle cx="305" cy="230" r="26" fill="#ffffff"/>
+          <circle cx="278" cy="225" r="22" fill="#ffffff"/>
+          <text x="200" y="268" font-family="sans-serif" font-size="16" font-weight="bold" fill="#3730a3" text-anchor="middle">💫 Precious Moments Together</text>
+        </svg>`,
+        birthday: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef3c7"/>
+              <stop offset="100%" stop-color="#fce7f3"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg3)"/>
+          <!-- 生日蛋糕 -->
+          <rect x="130" y="165" width="140" height="55" rx="14" fill="#f472b6"/>
+          <rect x="150" y="120" width="100" height="45" rx="12" fill="#fde68a"/>
+          <path d="M130 180 Q150 195 170 180 T210 180 T250 180 T270 180 L270 170 L130 170 Z" fill="#ffffff"/>
+          <!-- 蠟燭 -->
+          <rect x="195" y="88" width="10" height="32" rx="4" fill="#38bdf8"/>
+          <path d="M200 62 C192 75, 192 84, 200 88 C208 84, 208 75, 200 62 Z" fill="#f59e0b"/>
+          <!-- 彩帶 -->
+          <circle cx="95" cy="95" r="7" fill="#ec4899"/>
+          <circle cx="310" cy="105" r="8" fill="#8b5cf6"/>
+          <circle cx="110" cy="150" r="6" fill="#38bdf8"/>
+          <circle cx="295" cy="160" r="6" fill="#fbbf24"/>
+          <text x="200" y="268" font-family="sans-serif" font-size="17" font-weight="bold" fill="#9d174d" text-anchor="middle">🎂 Happy Birthday To You! 🎉</text>
+        </svg>`
+      };
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgs[type] || svgs.birthday);
+    }
+
+    const DEFAULT_STORY = {
+      theme: 'aurora',
+      recipient: '小美',
+      sender: '永遠挺你的阿哲',
+      date: '2026.12.10',
+      chapters: [
+        {
+          emoji: '🌸',
+          badge: 'CHAPTER 01・初遇',
+          title: '第一封：初遇 🌸',
+          subtitle: '故事開始的地方 ✨',
+          content: `還記得我們剛認識的時候嗎？那時候的一切都還帶著一點點客氣與好奇，卻沒想到後來的我們，會成為彼此生活裡這麼重要的存在。\n\n謝謝命運讓我們在對的時間相遇，也謝謝你總是帶著真誠又溫暖的笑容，讓每一次相處都像春天的微風一樣舒服自在。`,
+          photo: createCuteIllustrationSVG('encounter'),
+          caption: '故事開始的地方，一切都剛剛好 🌸'
+        },
+        {
+          emoji: '💫',
+          badge: 'CHAPTER 02・熟悉',
+          title: '第二封：熟悉 💫',
+          subtitle: '點點滴滴珍貴時光 ✨',
+          content: `從一開始的客套，到現在一個眼神就能懂彼此的笑點；一起聊過無數個深夜的心事、分享過生活中的瑣碎日常，也在彼此低潮時默默給予力量。\n\n這些看似平凡的點點滴滴，其實都是我心裡最閃閃發亮的寶藏。有你在身邊的日子，連普通的週二都變得特別值得期待！`,
+          photo: createCuteIllustrationSVG('memories'),
+          caption: '一起收集的每一份快樂與回憶 💫'
+        },
+        {
+          emoji: '🎂',
+          badge: 'SPECIAL BIRTHDAY CARD',
+          title: '第三封：Birthday cards 🎂',
+          subtitle: '專屬生日卡片與特別祝福 ✨',
+          content: `今天是屬於你的特別日子！祝你生日快樂！🎂✨\n\n新的一歲裡，願你眼裡永遠有光、心裡永遠有愛，所有努力都能開花結果，想去的地方都能順利抵達。不管未來遇到什麼挑戰，別忘了我永遠都會站在你這邊為你加油！\n\n願歲月溫柔待你，天天開心、平安健康，做最耀眼的自己！`,
+          photo: createCuteIllustrationSVG('birthday'),
+          caption: 'Happy Birthday! 願你所有心願都成真 🎂'
+        }
+      ]
+    };
+
+    let storyState = JSON.parse(JSON.stringify(DEFAULT_STORY));
+    let unlockedChapters = [false, false, false];
+    let currentModalChapter = 0;
+    let currentEditorChapter = 0;
+
+    const MASCOT_WISHES = [
+      '願你每天都被溫柔與快樂包圍！✨',
+      '生日快樂！你是最棒、最閃耀的存在 💖',
+      '願所有好運都朝你奔跑而來 🌸',
+      '新的一歲，繼續大笑、繼續發光吧！🎂',
+      '謝謝你出現在這個世界上，生日快樂 💙'
+    ];
+
+    // ==================== 2. 初始化載入 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initFloatingBackground();
+      loadInitialStoryData();
+      applyThemeColors(storyState.theme);
+      renderAllUI();
+      bindEditorInputs();
+    });
+
+    function loadInitialStoryData() {
+      // 1. 優先檢查是否為匯出的獨立 HTML 內嵌資料
+      try {
+        const embeddedEl = document.getElementById('embedded-story-data');
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          const parsedEmbedded = JSON.parse(embeddedEl.textContent);
+          if (parsedEmbedded && parsedEmbedded.chapters) {
+            storyState = parsedEmbedded;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('讀取內嵌資料失敗:', e);
+      }
+
+      // 2. 其次檢查網址 Hash 參數 (#s=...)
+      try {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#s=')) {
+          const encoded = hash.slice(3);
+          const jsonStr = decodeURIComponent(atob(encoded));
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && Array.isArray(parsed.chapters) && parsed.chapters.length === 3) {
+            // 補回預設 SVG 圖片（若分享連結為了精簡網址省略了內建 Data URI）
+            parsed.chapters.forEach((ch, idx) => {
+              if (!ch.photo) {
+                ch.photo = DEFAULT_STORY.chapters[idx].photo;
+              }
+            });
+            storyState = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('解析網址分享參數失敗:', e);
+      }
+    }
+
+    // ==================== 3. 背景飄浮星塵與可愛小圖示 ====================
+    function initFloatingBackground() {
+      const container = document.getElementById('floating-bg-layer');
+      const charms = ['✨', '💙', '🪄', '🌸', '💎', '🎀', '⭐', '🫧'];
+      const count = 22;
+
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const symbol = charms[i % charms.length];
+        const left = (i * 4.7 + Math.random() * 4) % 98;
+        const duration = 12 + (i % 7) * 2.5;
+        const delay = -(i * 1.4);
+        const size = 14 + (i % 4) * 5;
+        html += `<span class="floating-charm" style="left:${left}%; font-size:${size}px; animation-duration:${duration}s; animation-delay:${delay}s;">${symbol}</span>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function applyThemeColors(themeKey) {
+      const t = DREAM_THEMES[themeKey] || DREAM_THEMES.aurora;
+      document.documentElement.style.setProperty('--bg-grad-1', t.g1);
+      document.documentElement.style.setProperty('--bg-grad-2', t.g2);
+      document.documentElement.style.setProperty('--bg-grad-3', t.g3);
+      document.documentElement.style.setProperty('--accent-color', t.accent);
+    }
+
+    // ==================== 4. 渲染主舞台三張互動信封 ====================
+    function renderAllUI() {
+      // 更新頂部導覽與主標題
+      document.getElementById('nav-gift-title').textContent = `給 ${storyState.recipient} 的生日禮物 💌`;
+      document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的三封特別信件 💌`;
+      document.title = `給 ${storyState.recipient} 的三封特別信件 💌`;
+
+      // 渲染三張信封卡片
+      const grid = document.getElementById('envelopes-grid');
+      const floatClasses = ['envelope-card-float-1', 'envelope-card-float-2', 'envelope-card-float-3'];
+      const flapColors = ['#fce7f3', '#e0f2fe', '#fae8ff'];
+      const badgeBgColors = ['bg-pink-100 text-pink-600', 'bg-sky-100 text-sky-600', 'bg-purple-100 text-purple-600'];
+
+      grid.innerHTML = storyState.chapters.map((ch, idx) => {
+        const isUnlocked = unlockedChapters[idx];
+        return `
+          <div onclick="handleEnvelopeClick(${idx}, this)"
+            class="envelope-card ${floatClasses[idx]} glass-panel rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/5 hover:shadow-2xl hover:shadow-pink-500/15 transition-all duration-300 cursor-pointer group flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- 頂部狀態標籤 -->
+            <div class="flex items-center justify-between mb-4 relative z-20">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider ${badgeBgColors[idx]}">
+                LETTER 0${idx + 1}
+              </span>
+              ${isUnlocked
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 text-[11px] font-semibold">已解鎖 ✓</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-white/80 text-slate-400 text-[11px] font-medium group-hover:text-pink-500 transition">點擊拆封 ✨</span>`
+              }
+            </div>
+
+            <!-- 擬真信封視覺區 -->
+            <div class="relative w-full aspect-[16/10] rounded-2xl bg-white/90 border border-white shadow-inner overflow-hidden my-1">
+              <!-- 信封內頁底紋 -->
+              <div class="absolute inset-0 bg-gradient-to-b from-slate-50 to-pink-50/40"></div>
+              
+              <!-- 信封左右與下方摺線 -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 200" preserveAspectRatio="none">
+                <polygon points="0,0 160,110 0,200" fill="#ffffff" opacity="0.85"/>
+                <polygon points="320,0 160,110 320,200" fill="#f8fafc" opacity="0.9"/>
+                <polygon points="0,200 160,95 320,200" fill="#fff1f2" opacity="0.95"/>
+              </svg>
+
+              <!-- 信封上蓋 (Hover 或點擊時翻開) -->
+              <div class="envelope-flap absolute inset-x-0 top-0 h-[58%] z-10 pointer-events-none">
+                <svg class="w-full h-full drop-shadow-xs" viewBox="0 0 320 115" preserveAspectRatio="none">
+                  <polygon points="0,0 320,0 160,115" fill="${flapColors[idx]}"/>
+                </svg>
+              </div>
+
+              <!-- 中央火漆蠟封 / 可愛徽章 -->
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-14 h-14 rounded-full bg-white shadow-md border-2 border-pink-100 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                ${ch.emoji}
+              </div>
+            </div>
+
+            <!-- 底部標題與副標題 -->
+            <div class="text-center mt-5 space-y-1 relative z-20">
+              <h2 class="text-lg sm:text-xl font-serif-tc font-bold text-slate-800 group-hover:text-pink-600 transition-colors">
+                ${escapeHtml(ch.title)}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                ${escapeHtml(ch.subtitle)}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // ==================== 5. 信紙彈窗與分頁切換 ====================
+    function handleEnvelopeClick(index, cardEl) {
+      if (cardEl) {
+        cardEl.classList.add('opening');
+      }
+      setTimeout(() => {
+        if (cardEl) cardEl.classList.remove('opening');
+        openLetterModal(index);
+      }, 240);
+    }
+
+    function openLetterModal(index) {
+      currentModalChapter = index;
+      unlockedChapters[index] = true;
+      renderAllUI(); // 更新「已解鎖 ✓」狀態
+
+      const modal = document.getElementById('letter-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      renderModalContent(index);
+
+      // 若打開的是第三封「Birthday cards」，自動施放一陣溫柔彩帶
+      if (index === 2 && typeof confetti === 'function') {
+        confetti({
+          particleCount: 55,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ['#f472b6', '#38bdf8', '#fbbf24', '#c084fc']
+        });
+      }
+    }
+
+    function closeLetterModal() {
+      const modal = document.getElementById('letter-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderModalContent(index) {
+      currentModalChapter = index;
+      unlockedChapters[index] = true;
+      const ch = storyState.chapters[index];
+
+      // 渲染頂部 Tab 切換列
+      const tabsContainer = document.getElementById('modal-tabs');
+      tabsContainer.innerHTML = storyState.chapters.map((item, idx) => {
+        const active = idx === index;
+        return `
+          <button type="button" onclick="renderModalContent(${idx}); renderAllUI();"
+            class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-pink-500 text-white shadow-xs'
+                : 'bg-white/80 text-slate-600 hover:bg-pink-100/70'
+            }">
+            ${escapeHtml(item.title)}
+          </button>
+        `;
+      }).join('');
+
+      // 填入信紙內容
+      document.getElementById('modal-badge').textContent = `💙 ${ch.badge || `CHAPTER 0${index + 1}`}`;
+      document.getElementById('modal-to-line').textContent = `To: ${storyState.recipient}`;
+      document.getElementById('modal-chapter-emoji').textContent = ch.emoji;
+      document.getElementById('modal-body-text').textContent = ch.content;
+      document.getElementById('modal-date-text').textContent = storyState.date;
+      document.getElementById('modal-from-text').textContent = `Your friend, ${storyState.sender} 💖`;
+
+      // 拍立得照片區
+      const photoWrapper = document.getElementById('modal-photo-wrapper');
+      const photoImg = document.getElementById('modal-photo-img');
+      const photoCap = document.getElementById('modal-photo-caption');
+
+      if (ch.photo && ch.photo.trim() !== '') {
+        photoWrapper.classList.remove('hidden');
+        photoImg.src = ch.photo;
+        photoCap.textContent = ch.caption || '珍藏的美好瞬間 ✨';
+      } else {
+        photoWrapper.classList.add('hidden');
+      }
+
+      // 隱藏小精靈祝福氣泡並將捲軸回到頂部
+      document.getElementById('mascot-speech-bubble').classList.add('hidden');
+      document.getElementById('letter-scroll-area').scrollTop = 0;
+    }
+
+    // ==================== 6. 拍立得照片放大燈箱 ====================
+    function openLightbox() {
+      const ch = storyState.chapters[currentModalChapter];
+      if (!ch || !ch.photo) return;
+      document.getElementById('lightbox-img').src = ch.photo;
+      document.getElementById('lightbox-caption').textContent = ch.caption || '';
+      const lb = document.getElementById('photo-lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('photo-lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // ==================== 7. 底部小精靈互動彩蛋：愛心雨特效 ====================
+    function triggerLoveShower() {
+      // 1. 顯示隨機暖心祝福氣泡
+      const bubble = document.getElementById('mascot-speech-bubble');
+      const randomWish = MASCOT_WISHES[Math.floor(Math.random() * MASCOT_WISHES.length)];
+      bubble.textContent = randomWish;
+      bubble.classList.remove('hidden');
+
+      // 2. 噴發滿滿愛心、花朵與閃亮星星雨
+      const symbols = ['💖', '🌸', '✨', '💙', '🎂', '🪄', '💕', '🌟'];
+      const particleCount = 32;
+
+      for (let i = 0; i < particleCount; i++) {
+        const el = document.createElement('span');
+        el.className = 'shower-particle';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${Math.random() * 96 + 2}vw`;
+        el.style.fontSize = `${Math.random() * 18 + 18}px`;
+        el.style.animationDuration = `${Math.random() * 1.6 + 1.8}s`;
+        el.style.animationDelay = `${Math.random() * 0.35}s`;
+        document.body.appendChild(el);
+
+        setTimeout(() => {
+          el.remove();
+        }, 3800);
+      }
+
+      // 3. 播放清脆魔法音效
+      playMagicChime();
+    }
+
+    // ==================== 8. Web Audio API 治癒系背景旋律與音效 ====================
+    let audioCtx = null;
+    let isMusicOn = false;
+    let bgmInterval = null;
+    let noteStep = 0;
+
+    // 溫柔八音盒抒情旋律頻率 (C大調治癒循環 + 生日快樂變奏)
+    const GENTLE_MELODY = [
+      523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+      523.25, 523.25, 587.33, 523.25, 698.46, 659.25, 0,
+      523.25, 523.25, 587.33, 523.25, 783.99, 698.46, 0,
+      523.25, 523.25, 1046.50, 880.00, 698.46, 659.25, 587.33, 0
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSoftBellNote(freq, duration = 0.7, volume = 0.09) {
+      if (!freq || freq <= 0) return;
+      try {
+        ensureAudioContext();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (e) {
+        // 忽略自動播放限制錯誤
+      }
+    }
+
+    function playMagicChime() {
+      const notes = [587.33, 783.99, 987.77, 1174.66];
+      notes.forEach((f, idx) => {
+        setTimeout(() => playSoftBellNote(f, 0.5, 0.08), idx * 70);
+      });
+    }
+
+    function toggleMusic() {
+      isMusicOn = !isMusicOn;
+      const textEl = document.getElementById('music-status-text');
+      const iconEl = document.getElementById('music-status-icon');
+
+      if (isMusicOn) {
+        ensureAudioContext();
+        textEl.textContent = '背景音樂: ON';
+        iconEl.textContent = '🎶';
+        noteStep = 0;
+        playSoftBellNote(GENTLE_MELODY[0], 0.85, 0.09);
+        bgmInterval = setInterval(() => {
+          if (!isMusicOn) return;
+          noteStep = (noteStep + 1) % GENTLE_MELODY.length;
+          playSoftBellNote(GENTLE_MELODY[noteStep], 0.85, 0.09);
+        }, 520);
+        showToast('已開啟治癒系八音盒旋律 🎵', '🎶');
+      } else {
+        textEl.textContent = '背景音樂: OFF';
+        iconEl.textContent = '🎵';
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    // ==================== 9. 客製化編輯器抽屜與即時雙向綁定 ====================
+    function openEditorDrawer() {
+      syncEditorFields();
+      document.getElementById('editor-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('editor-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeEditorDrawer() {
+      document.getElementById('editor-drawer-backdrop').classList.add('hidden');
+      document.getElementById('editor-drawer').classList.add('translate-x-full');
+    }
+
+    function syncEditorFields() {
+      document.getElementById('edit-recipient').value = storyState.recipient;
+      document.getElementById('edit-sender').value = storyState.sender;
+      document.getElementById('edit-date').value = storyState.date;
+
+      // 渲染配色主題選擇按鈕
+      const themeList = document.getElementById('edit-theme-list');
+      themeList.innerHTML = Object.entries(DREAM_THEMES).map(([key, t]) => `
+        <button type="button" onclick="selectStoryTheme('${key}')"
+          class="flex items-center gap-2 p-2 rounded-xl border text-left transition cursor-pointer ${
+            storyState.theme === key ? 'border-pink-500 bg-pink-50/70 ring-2 ring-pink-300/40' : 'border-slate-200 bg-white hover:bg-slate-50'
+          }">
+          <span class="w-5 h-5 rounded-full shrink-0 border border-black/10" style="background:${t.swatch}"></span>
+          <span class="text-xs font-semibold text-slate-700 truncate">${t.name}</span>
+        </button>
+      `).join('');
+
+      switchEditorChapter(currentEditorChapter);
+    }
+
+    function selectStoryTheme(themeKey) {
+      storyState.theme = themeKey;
+      applyThemeColors(themeKey);
+      syncEditorFields();
+    }
+
+    function switchEditorChapter(idx) {
+      currentEditorChapter = idx;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`ed-ch-tab-${i}`);
+        if (i === idx) {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-2xs transition cursor-pointer';
+        } else {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition cursor-pointer';
+        }
+      });
+
+      const ch = storyState.chapters[idx];
+      document.getElementById('edit-ch-emoji').value = ch.emoji;
+      document.getElementById('edit-ch-title').value = ch.title;
+      document.getElementById('edit-ch-subtitle').value = ch.subtitle;
+      document.getElementById('edit-ch-content').value = ch.content;
+      document.getElementById('edit-ch-photo').value = ch.photo.startsWith('data:image/svg+xml') ? '' : ch.photo;
+      document.getElementById('edit-ch-caption').value = ch.caption;
+    }
+
+    function bindEditorInputs() {
+      document.getElementById('edit-recipient').addEventListener('input', (e) => {
+        storyState.recipient = e.target.value || '壽星';
+        renderAllUI();
+      });
+
+      document.getElementById('edit-sender').addEventListener('input', (e) => {
+        storyState.sender = e.target.value || '你的好友';
+        renderAllUI();
+      });
+
+      document.getElementById('edit-date').addEventListener('input', (e) => {
+        storyState.date = e.target.value || '2026.12.10';
+      });
+
+      document.getElementById('edit-ch-emoji').addEventListener('input', (e) => {
+        storyState.chapters[currentEditorChapter].emoji = e.target.value || '💌';
+        renderAllUI();
+      });
+
+      document.getElementById('edit-ch-title').addEventListener('input', (e) => {
+        storyState.chapters[currentEditorChapter].title = e.target.value || `第 ${currentEditorChapter + 1} 封信`;
+        renderAllUI();
+      });
+
+      document.getElementById('edit-ch-subtitle').addEventListener('input', (e) => {
+        storyState.chapters[currentEditorChapter].subtitle = e.target.value;
+        renderAllUI();
+      });
+
+      document.getElementById('edit-ch-content').addEventListener('input', (e) => {
+        storyState.chapters[currentEditorChapter].content = e.target.value;
+      });
+
+      document.getElementById('edit-ch-photo').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        storyState.chapters[currentEditorChapter].photo = val || DEFAULT_STORY.chapters[currentEditorChapter].photo;
+      });
+
+      document.getElementById('edit-ch-caption').addEventListener('input', (e) => {
+        storyState.chapters[currentEditorChapter].caption = e.target.value;
+      });
+    }
+
+    // 處理本地照片上傳並自動壓縮為精巧 Base64，確保流暢預覽與單檔匯出
+    function handleLocalPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          storyState.chapters[currentEditorChapter].photo = dataUrl;
+          document.getElementById('edit-ch-photo').value = '[已載入本地照片]';
+          showToast('照片已成功套用至拍立得相框！📷', '🖼️');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetToDefaultStory() {
+      storyState = JSON.parse(JSON.stringify(DEFAULT_STORY));
+      unlockedChapters = [false, false, false];
+      window.history.replaceState({}, '', window.location.pathname);
+      applyThemeColors(storyState.theme);
+      renderAllUI();
+      syncEditorFields();
+      showToast('已恢復為預設夢幻範例內容 ✨', '🔄');
+    }
+
+    // ==================== 10. 複製分享連結 & 下載獨立網頁檔 ====================
+    function copyShareUrl() {
+      // 複製連結時，為了避免網址過長，內建 SVG 或超長 Base64 本地照片會精簡處理，保留外部圖片網址與全部文字
+      let hasLocalPhoto = false;
+      const compactState = JSON.parse(JSON.stringify(storyState));
+      compactState.chapters.forEach((ch) => {
+        if (ch.photo && ch.photo.startsWith('data:image/jpeg')) {
+          hasLocalPhoto = true;
+          ch.photo = ''; // 本地照片太大不適合放進網址，提示使用者可改用下載 HTML 檔
+        } else if (ch.photo && ch.photo.startsWith('data:image/svg+xml')) {
+          ch.photo = ''; // 載入時會自動補回預設精美插畫
+        }
+      });
+
+      const encoded = btoa(encodeURIComponent(JSON.stringify(compactState)));
+      const shareUrl = `${window.location.origin}${window.location.pathname}#s=${encoded}`;
+      window.history.replaceState({}, '', `#s=${encoded}`);
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        if (hasLocalPhoto) {
+          showToast('已複製連結！（提示：本地上傳照片建議用「下載獨立網頁」完整保留喔）', '🔗');
+        } else {
+          showToast('已複製專屬分享連結！傳給壽星即可直接拆信 💌', '🔗');
+        }
+      } catch (err) {
+        showToast('已更新網址列，請直接複製網址分享 ✨', '✨');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function exportStandaloneHTML() {
+      // 將目前的完整 storyState（包含上傳的本地 Base64 照片！）內嵌進 HTML 原始碼並下載
+      const docClone = document.documentElement.cloneNode(true);
+      const dataScript = docClone.querySelector('#embedded-story-data');
+      if (dataScript) {
+        dataScript.textContent = JSON.stringify(storyState);
+      }
+      // 確保抽屜在匯出檔案中是關閉狀態
+      const drawer = docClone.querySelector('#editor-drawer');
+      const backdrop = docClone.querySelector('#editor-drawer-backdrop');
+      if (drawer) drawer.classList.add('translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+
+      const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `給${storyState.recipient}的三封特別信件.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('已下載獨立網頁檔！可直接傳送或上傳至 GitHub Pages 🎉', '📥');
+    }
+
+    // ==================== 11. Toast 輕量提示 ====================
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+
+      box.classList.remove('opacity-0', 'translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3600);
+    }
+  </script>
+</body>
+</html>
