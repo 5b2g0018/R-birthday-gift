@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>給你生日禮物</title>
+  <title>給 R 的生日禮物</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: 思源黑體、思源宋體、手寫體 -->
@@ -278,7 +278,7 @@
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
         <span id="nav-gift-title" class="text-xs sm:text-sm font-bold text-slate-700 tracking-wide">
-          給 小美 的生日禮物 💌
+          給 R 的生日禮物 💌
         </span>
       </div>
 
@@ -294,7 +294,7 @@
     </div>
   </header>
 
-  <!-- ==================== 2. 主舞台：三封章節信封卡片 ==================== -->
+  <!-- ==================== 2. 主舞台：兩封章節信封卡片 ==================== -->
   <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col items-center justify-center">
     
     <!-- 中央大標題區 -->
@@ -305,7 +305,7 @@
         <span>✨</span>
       </div>
       <h1 id="hero-main-title" class="text-2xl sm:text-4xl md:text-[42px] font-serif-tc font-bold text-slate-800 tracking-tight leading-snug drop-shadow-xs">
-        給 小美 的三封特別信件 💌
+        給 R 的兩封特別信件 💌
       </h1>
       <p id="hero-sub-title" class="text-sm sm:text-base text-slate-600 font-medium">
         點擊信封解鎖每一章節的故事與專屬驚喜 ✨
@@ -313,7 +313,7 @@
     </div>
 
     <!-- 三張並排互動信封卡片 -->
-    <div id="envelopes-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+    <div id="envelopes-grid" class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-3xl mx-auto">
       <!-- 由 JavaScript 動態渲染三張精緻信封 -->
     </div>
 
@@ -350,7 +350,7 @@
               💙 CHAPTER 01・初遇
             </span>
             <h2 id="modal-to-line" class="text-xl sm:text-2xl font-serif-tc font-bold text-slate-800">
-              To: 親愛的小美
+              To: 親愛的 R
             </h2>
           </div>
           <div id="modal-chapter-emoji" class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-2xl shadow-xs">
@@ -455,7 +455,7 @@
       <div>
         <h2 class="font-bold text-base sm:text-lg text-slate-800 flex items-center gap-1.5">
           <span>✏️</span>
-          <span>客製化三封生日信件</span>
+          <span>客製化兩封生日信件</span>
         </h2>
         <p class="text-xs text-slate-500">修改後即時預覽，可複製連結或匯出獨立網頁檔</p>
       </div>
@@ -495,23 +495,20 @@
         </div>
       </div>
 
-      <!-- 區塊 2：編輯三封信件分頁 -->
+      <!-- 區塊 2：編輯兩封信件分頁 -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-pink-600">2. 編輯三封章節信件內容</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-pink-600">2. 編輯兩封章節信件內容</h3>
           <button type="button" onclick="resetToDefaultStory()" class="text-xs text-slate-400 hover:text-pink-600 underline cursor-pointer">恢復預設範例</button>
         </div>
 
         <!-- 選擇要編輯哪一封信 -->
-        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
           <button type="button" onclick="switchEditorChapter(0)" id="ed-ch-tab-0" class="py-2 px-2 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-2xs transition cursor-pointer">
             ① 第一封：初遇
           </button>
           <button type="button" onclick="switchEditorChapter(1)" id="ed-ch-tab-1" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition cursor-pointer">
             ② 第二封：熟悉
-          </button>
-          <button type="button" onclick="switchEditorChapter(2)" id="ed-ch-tab-2" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-800 transition cursor-pointer">
-            ③ 第三封：生日卡
           </button>
         </div>
 
@@ -701,7 +698,7 @@
 
     const DEFAULT_STORY = {
       theme: 'aurora',
-      recipient: '小美',
+      recipient: 'R',
       sender: '永遠挺你的阿哲',
       date: '2026.12.10',
       chapters: [
@@ -722,21 +719,12 @@
           content: `從一開始的客套，到現在一個眼神就能懂彼此的笑點；一起聊過無數個深夜的心事、分享過生活中的瑣碎日常，也在彼此低潮時默默給予力量。\n\n這些看似平凡的點點滴滴，其實都是我心裡最閃閃發亮的寶藏。有你在身邊的日子，連普通的週二都變得特別值得期待！`,
           photo: createCuteIllustrationSVG('memories'),
           caption: '一起收集的每一份快樂與回憶 💫'
-        },
-        {
-          emoji: '🎂',
-          badge: 'SPECIAL BIRTHDAY CARD',
-          title: '第三封：Birthday cards 🎂',
-          subtitle: '專屬生日卡片與特別祝福 ✨',
-          content: `今天是屬於你的特別日子！祝你生日快樂！🎂✨\n\n新的一歲裡，願你眼裡永遠有光、心裡永遠有愛，所有努力都能開花結果，想去的地方都能順利抵達。不管未來遇到什麼挑戰，別忘了我永遠都會站在你這邊為你加油！\n\n願歲月溫柔待你，天天開心、平安健康，做最耀眼的自己！`,
-          photo: createCuteIllustrationSVG('birthday'),
-          caption: 'Happy Birthday! 願你所有心願都成真 🎂'
         }
       ]
     };
 
     let storyState = JSON.parse(JSON.stringify(DEFAULT_STORY));
-    let unlockedChapters = [false, false, false];
+    let unlockedChapters = [false, false];
     let currentModalChapter = 0;
     let currentEditorChapter = 0;
 
@@ -779,7 +767,7 @@
           const encoded = hash.slice(3);
           const jsonStr = decodeURIComponent(atob(encoded));
           const parsed = JSON.parse(jsonStr);
-          if (parsed && Array.isArray(parsed.chapters) && parsed.chapters.length === 3) {
+          if (parsed && Array.isArray(parsed.chapters) && parsed.chapters.length === 2) {
             // 補回預設 SVG 圖片（若分享連結為了精簡網址省略了內建 Data URI）
             parsed.chapters.forEach((ch, idx) => {
               if (!ch.photo) {
@@ -824,8 +812,8 @@
     function renderAllUI() {
       // 更新頂部導覽與主標題
       document.getElementById('nav-gift-title').textContent = `給 ${storyState.recipient} 的生日禮物 💌`;
-      document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的三封特別信件 💌`;
-      document.title = `給 ${storyState.recipient} 的三封特別信件 💌`;
+      document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的兩封特別信件 💌`;
+      document.title = `給 ${storyState.recipient} 的兩封特別信件 💌`;
 
       // 渲染三張信封卡片
       const grid = document.getElementById('envelopes-grid');
@@ -917,16 +905,6 @@
       document.body.style.overflow = 'hidden';
 
       renderModalContent(index);
-
-      // 若打開的是第三封「Birthday cards」，自動施放一陣溫柔彩帶
-      if (index === 2 && typeof confetti === 'function') {
-        confetti({
-          particleCount: 55,
-          spread: 70,
-          origin: { y: 0.65 },
-          colors: ['#f472b6', '#38bdf8', '#fbbf24', '#c084fc']
-        });
-      }
     }
 
     function closeLetterModal() {
@@ -1153,7 +1131,7 @@
 
     function switchEditorChapter(idx) {
       currentEditorChapter = idx;
-      [0, 1, 2].forEach(i => {
+      [0, 1].forEach(i => {
         const btn = document.getElementById(`ed-ch-tab-${i}`);
         if (i === idx) {
           btn.className = 'py-2 px-2 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-2xs transition cursor-pointer';
@@ -1254,7 +1232,7 @@
 
     function resetToDefaultStory() {
       storyState = JSON.parse(JSON.stringify(DEFAULT_STORY));
-      unlockedChapters = [false, false, false];
+      unlockedChapters = [false, false];
       window.history.replaceState({}, '', window.location.pathname);
       applyThemeColors(storyState.theme);
       renderAllUI();
@@ -1295,7 +1273,7 @@
         showToast('已更新網址列，請直接複製網址分享 ✨', '✨');
       }
       document.body.removeChild(tempInput);
-    }
+          }
 
     function exportStandaloneHTML() {
       // 將目前的完整 storyState（包含上傳的本地 Base64 照片！）內嵌進 HTML 原始碼並下載
@@ -1316,7 +1294,7 @@
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `給${storyState.recipient}的三封特別信件.html`;
+      a.download = `給${storyState.recipient}的兩封特別信件.html`;
       a.click();
       URL.revokeObjectURL(url);
 
