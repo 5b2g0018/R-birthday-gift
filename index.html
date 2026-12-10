@@ -266,6 +266,8 @@
 </head>
 <body class="relative flex flex-col justify-between selection:bg-pink-200 selection:text-pink-900">
 
+  <audio id="bgm-player" src="./Be_as_ONE.mp4" preload="metadata" loop></audio>
+
   <!-- 背景飄浮星塵與可愛小圖示容器 -->
   <div id="floating-bg-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
 
@@ -1089,24 +1091,25 @@
       isMusicOn = !isMusicOn;
       const textEl = document.getElementById('music-status-text');
       const iconEl = document.getElementById('music-status-icon');
+      const bgmPlayer = document.getElementById('bgm-player');
 
       if (isMusicOn) {
-        ensureAudioContext();
-        textEl.textContent = '背景音樂: ON';
-        iconEl.textContent = '🎶';
-        noteStep = 0;
-        playSoftBellNote(GENTLE_MELODY[0], 0.85, 0.09);
-        bgmInterval = setInterval(() => {
-          if (!isMusicOn) return;
-          noteStep = (noteStep + 1) % GENTLE_MELODY.length;
-          playSoftBellNote(GENTLE_MELODY[noteStep], 0.85, 0.09);
-        }, 520);
-        showToast('已開啟治癒系八音盒旋律 🎵', '🎶');
+        bgmPlayer.volume = 0.35;
+        bgmPlayer.play().then(() => {
+          textEl.textContent = '背景音樂: ON';
+          iconEl.textContent = '🎶';
+          showToast('已開啟資料夾中的背景音樂 🎵', '🎶');
+        }).catch(() => {
+          isMusicOn = false;
+          textEl.textContent = '背景音樂: OFF';
+          iconEl.textContent = '🎵';
+          showToast('無法播放音樂檔案，請確認檔案格式', '⚠️');
+        });
       } else {
+        bgmPlayer.pause();
         textEl.textContent = '背景音樂: OFF';
         iconEl.textContent = '🎵';
-        clearInterval(bgmInterval);
-        bgmInterval = null;
+        showToast('已關閉背景音樂', '🔇');
       }
     }
 
