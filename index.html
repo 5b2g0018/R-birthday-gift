@@ -403,25 +403,8 @@
             願你每天都被溫柔與快樂包圍！✨
           </div>
 
-          <button type="button" onclick="triggerLoveShower(event)" class="animate-mascot inline-flex flex-col items-center justify-center w-20 h-20 rounded-full bg-white shadow-md hover:shadow-lg border-2 border-pink-200 transition active:scale-90 cursor-pointer group">
-            <!-- 可愛星光小精靈 SVG -->
-            <svg viewBox="0 0 100 100" class="w-14 h-14">
-              <!-- 小翅膀 -->
-              <ellipse cx="24" cy="52" rx="14" ry="8" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2" transform="rotate(-25 24 52)"/>
-              <ellipse cx="76" cy="52" rx="14" ry="8" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2" transform="rotate(25 76 52)"/>
-              <!-- 身體 -->
-              <circle cx="50" cy="54" r="24" fill="#FFF1F2" stroke="#FBCFE8" stroke-width="2.5"/>
-              <!-- 頭頂星星天線 -->
-              <path d="M50 30 L50 18" stroke="#F472B6" stroke-width="2.5" stroke-linecap="round"/>
-              <polygon points="50,10 53,16 59,17 54,21 55,27 50,24 45,27 46,21 41,17 47,16" fill="#FBBF24"/>
-              <!-- 眼睛與腮紅 -->
-              <circle cx="42" cy="52" r="3" fill="#334155"/>
-              <circle cx="58" cy="52" r="3" fill="#334155"/>
-              <ellipse cx="36" cy="58" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
-              <ellipse cx="64" cy="58" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
-              <!-- 微笑 -->
-              <path d="M45 59 Q50 64 55 59" stroke="#F43F5E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-            </svg>
+          <button type="button" onclick="triggerLoveShower(event)" class="animate-mascot inline-flex items-center justify-center w-20 h-20 rounded-full bg-white shadow-md hover:shadow-lg border-2 border-pink-200 transition active:scale-90 cursor-pointer overflow-hidden">
+            <img src="./9.jpg" alt="第二張照片" class="w-full h-full object-cover" />
           </button>
           <span class="block text-[11px] text-slate-400">點越多次，愛心雨越盛大喔！</span>
         </div>
@@ -697,15 +680,15 @@
       sender: '松鼠 🐿️',
       date: '2026.12.10',
       chapters: [
-        {
-          emoji: '❤️',
-          badge: 'CHAPTER 01・初遇',
-          title: '第一封：初遇 ❤️',
-          subtitle: '故事開始的地方 ✨',
-          content: `還記得我們剛認識的時候嗎？那時候的一切都還帶著一點點客氣與好奇，卻沒想到後來的我們，會成為彼此生活裡這麼重要的存在。\n\n謝謝命運讓我們在對的時間相遇，也謝謝你總是帶著真誠又溫暖的笑容，讓每一次相處都像春天的微風一樣舒服自在。`,
-          photo: './子.jpg',
-          caption: '謝謝Twice，讓我認識妳 ✨'
-        },
+      {
+  emoji: '❤️',
+  badge: 'CHAPTER 01・初遇',
+  title: '第一封：初遇 ❤️',
+  subtitle: '故事開始的地方 ✨',
+  content: `叮咚叮咚！妳的生日禮物送達啦～～\n\n話說回來，妳還記得當初我們是怎麼認識的嗎？\n讓我猜猜，妳一定忘記了吧～沒關係，其實我也忘得差不多了哈哈哈！\n不過我非常確定，是 TWICE 把我們牽在一起的！\n\n這封先不走肉麻路線，真正的重頭戲，就期待一下另外一封吧！！\n\n`,
+  photo: './子.jpg',
+  caption: '謝謝Twice，讓我認識妳 ✨'
+},
         {
           emoji: '💫',
           badge: 'CHAPTER 02・熟悉',
@@ -1304,6 +1287,7 @@
     let toastTimer = null;
     function showToast(msg, icon = '✨') {
       const box = document.getElementById('toast-box');
+
       document.getElementById('toast-msg').textContent = msg;
       document.getElementById('toast-icon').textContent = icon;
 
