@@ -305,10 +305,10 @@
         <span>✨</span>
       </div>
       <h1 id="hero-main-title" class="text-2xl sm:text-4xl md:text-[42px] font-serif-tc font-bold text-slate-800 tracking-tight leading-snug drop-shadow-xs">
-        給 R 的兩封特別信件 💌
+        給 R 的兩封信 💌
       </h1>
       <p id="hero-sub-title" class="text-sm sm:text-base text-slate-600 font-medium">
-        點擊信封解鎖每一章節的故事與專屬驚喜 ✨
+        點擊信封解鎖每一個內容 ✨
       </p>
     </div>
 
@@ -317,12 +317,7 @@
       <!-- 由 JavaScript 動態渲染三張精緻信封 -->
     </div>
 
-    <!-- 底部音樂與貼心提示 -->
-    <div class="mt-12 text-center space-y-2">
-      <p class="inline-block px-4 py-2 rounded-full bg-white/60 backdrop-blur-xs text-xs text-slate-500 border border-white/80">
-        🎵 如果覺得音樂太吵或是太感人，可以在右上角關掉音樂喔 💖
-      </p>
-    </div>
+   
   </main>
 
   <!-- ==================== 3. 信紙閱讀彈窗 (Letter Modal) ==================== -->
@@ -350,7 +345,7 @@
               💙 CHAPTER 01・初遇
             </span>
             <h2 id="modal-to-line" class="text-xl sm:text-2xl font-serif-tc font-bold text-slate-800">
-              To: 親愛的 R
+              To: R
             </h2>
           </div>
           <div id="modal-chapter-emoji" class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-2xl shadow-xs">
@@ -386,7 +381,7 @@
         <div class="text-right space-y-1 pt-2 pr-1">
           <p id="modal-date-text" class="text-xs sm:text-sm text-slate-400 font-medium tracking-wider">2026.12.10</p>
           <p id="modal-from-text" class="text-base sm:text-lg font-serif-tc font-bold text-slate-800">
-            Your friend, 永遠挺你的阿哲 💖
+            Your best friend 松鼠 🐿️
           </p>
         </div>
 
@@ -400,7 +395,7 @@
         <!-- 底部互動彩蛋：小精靈愛心雨觸發按鈕 -->
         <div class="bg-gradient-to-b from-pink-50/70 to-purple-50/70 rounded-2xl p-5 text-center border border-pink-100/80 space-y-3 relative overflow-hidden">
           <p class="text-xs sm:text-sm font-semibold text-pink-700">
-            點擊下方小精靈給你特別祝福與愛心雨 🌸
+            點擊下方子不理給你特別祝福 🌸
           </p>
 
           <!-- 隨機跳出的暖心小語氣泡 -->
@@ -699,26 +694,26 @@
     const DEFAULT_STORY = {
       theme: 'aurora',
       recipient: 'R',
-      sender: '永遠挺你的阿哲',
+      sender: '松鼠 🐿️',
       date: '2026.12.10',
       chapters: [
         {
-          emoji: '🌸',
+          emoji: '❤️',
           badge: 'CHAPTER 01・初遇',
-          title: '第一封：初遇 🌸',
+          title: '第一封：初遇 ❤️',
           subtitle: '故事開始的地方 ✨',
           content: `還記得我們剛認識的時候嗎？那時候的一切都還帶著一點點客氣與好奇，卻沒想到後來的我們，會成為彼此生活裡這麼重要的存在。\n\n謝謝命運讓我們在對的時間相遇，也謝謝你總是帶著真誠又溫暖的笑容，讓每一次相處都像春天的微風一樣舒服自在。`,
-          photo: createCuteIllustrationSVG('encounter'),
-          caption: '故事開始的地方，一切都剛剛好 🌸'
+          photo: './子.jpg',
+          caption: '第一次想送你的照片 ✨'
         },
         {
           emoji: '💫',
           badge: 'CHAPTER 02・熟悉',
           title: '第二封：熟悉 💫',
-          subtitle: '點點滴滴珍貴時光 ✨',
+          subtitle: '搞笑時光 ✨',
           content: `從一開始的客套，到現在一個眼神就能懂彼此的笑點；一起聊過無數個深夜的心事、分享過生活中的瑣碎日常，也在彼此低潮時默默給予力量。\n\n這些看似平凡的點點滴滴，其實都是我心裡最閃閃發亮的寶藏。有你在身邊的日子，連普通的週二都變得特別值得期待！`,
-          photo: createCuteIllustrationSVG('memories'),
-          caption: '一起收集的每一份快樂與回憶 💫'
+          photo: './瑜.jpg',
+          caption: '第二封信的特別回憶 💫'
         }
       ]
     };
@@ -729,11 +724,15 @@
     let currentEditorChapter = 0;
 
     const MASCOT_WISHES = [
-      '願你每天都被溫柔與快樂包圍！✨',
-      '生日快樂！你是最棒、最閃耀的存在 💖',
-      '願所有好運都朝你奔跑而來 🌸',
-      '新的一歲，繼續大笑、繼續發光吧！🎂',
-      '謝謝你出現在這個世界上，生日快樂 💙'
+      '光想著自己是不行的，但是想著自己的生活是可以的 by Nayeon',
+      '無需與他人比較。只要按照自己的節奏，展現自己獨特的風格。 by Jeongyeon',
+      '遇到困難時，不必強迫自己堅強。休息一下也是繼續前進的重要組成部分。 by Momo',
+      '當你朝著夢想奔跑時，你最閃耀。無論結果如何，那才是你最美的地方。 by Sana',
+      '努力永遠不會辜負你。即使你沒有得到想要的結果，但在這個過程中獲得的成長將成為你一生的寶貴財富。 by JIHYO',
+      '失敗並不可怕。它證明你努力過了，也是你下一步的寶貴經驗。 by Mina',
+      '無論事情變得多麼困難，只要你相信自己，總會有一條路為你敞開。 by Dahyun',
+      '你的幸福不是別人為你決定的，你需要自己去找。 by Chaeyoung',
+      '夢想是要實現的。重要的不僅是擁有夢想，還要採取行動，哪怕一次只能踏出一步。 by Tzuyu',
     ];
 
     // ==================== 2. 初始化載入 ====================
@@ -811,9 +810,9 @@
     // ==================== 4. 渲染主舞台三張互動信封 ====================
     function renderAllUI() {
       // 更新頂部導覽與主標題
-      document.getElementById('nav-gift-title').textContent = `給 ${storyState.recipient} 的生日禮物 💌`;
-      document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的兩封特別信件 💌`;
-      document.title = `給 ${storyState.recipient} 的兩封特別信件 💌`;
+      document.getElementById('nav-gift-title').textContent = `給 ${storyState.recipient} 的生日禮物 🎁`;
+      document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的兩封信`;
+      document.title = `給 ${storyState.recipient} 的兩封信`;
 
       // 渲染三張信封卡片
       const grid = document.getElementById('envelopes-grid');
