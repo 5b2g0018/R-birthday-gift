@@ -191,33 +191,11 @@
           url('./子子.jpg') center top / cover fixed no-repeat;
       }
 
-      header {
-        position: sticky;
-        top: 0;
-        padding: 8px 10px 0;
-      }
-
-      header > div {
-        border-radius: 18px;
-        padding: 8px 10px;
-      }
-
-      #nav-gift-title {
-        max-width: 112px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
       #btn-music-toggle,
       #btn-open-editor {
         min-height: 34px;
         padding-left: 10px;
         padding-right: 10px;
-      }
-
-      #btn-music-toggle span:last-child {
-        display: none;
       }
 
       main {
@@ -283,27 +261,12 @@
   <!-- 背景飄浮星塵與可愛小圖示容器 -->
   <div id="floating-bg-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
 
-  <!-- ==================== 1. 頂部懸浮膠囊狀態列 ==================== -->
-  <header class="sticky top-4 z-30 px-4 sm:px-6 pt-2">
-    <div class="max-w-5xl mx-auto glass-panel rounded-full px-4 sm:px-6 py-2.5 shadow-lg shadow-pink-500/5 flex flex-wrap items-center justify-between gap-2">
-      <!-- 左側：壽星專屬標題 -->
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
-        <span id="nav-gift-title" class="text-xs sm:text-sm font-bold text-slate-700 tracking-wide">
-          給 R 的生日禮物 💌
-        </span>
-      </div>
-
-      <!-- 右側：音樂開關 + 編輯器按鈕 -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <button id="btn-music-toggle" onclick="toggleMusic()" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-slate-700 text-xs font-semibold shadow-xs border border-pink-100 transition flex items-center gap-1.5 cursor-pointer">
-          <span id="music-status-icon">🎵</span>
-          <span id="music-status-text">背景音樂: OFF</span>
-        </button>
-
-        
-      </div>
-    </div>
+  <!-- ==================== 背景音樂開關 ==================== -->
+  <header class="fixed top-4 right-4 z-30">
+    <button id="btn-music-toggle" onclick="toggleMusic()" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-slate-700 text-xs font-semibold shadow-lg border border-pink-100 transition flex items-center gap-1.5 cursor-pointer">
+      <span id="music-status-icon">🎵</span>
+      <span id="music-status-text">背景音樂: OFF</span>
+    </button>
   </header>
 
   <!-- ==================== 2. 主舞台：兩封章節信封卡片 ==================== -->
@@ -311,11 +274,7 @@
     
     <!-- 中央大標題區 -->
     <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14 space-y-3">
-      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/75 border border-white text-xs font-semibold text-pink-600 shadow-xs mb-1">
-        <span>✨</span>
-        <span>SPECIAL BIRTHDAY STORYBOOK</span>
-        <span>✨</span>
-      </div>
+      
       <h1 id="hero-main-title" class="text-2xl sm:text-4xl md:text-[42px] font-serif-tc font-bold text-slate-800 tracking-tight leading-snug drop-shadow-xs">
         給 R 的兩封信 💌
       </h1>
@@ -804,8 +763,7 @@
 
     // ==================== 4. 渲染主舞台三張互動信封 ====================
     function renderAllUI() {
-      // 更新頂部導覽與主標題
-      document.getElementById('nav-gift-title').textContent = `給 ${storyState.recipient} 的生日禮物 🎁`;
+      // 更新主標題
       document.getElementById('hero-main-title').textContent = `給 ${storyState.recipient} 的兩封信`;
       document.title = `給 ${storyState.recipient} 的兩封信`;
 
